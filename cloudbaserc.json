@@ -1,0 +1,28 @@
+{
+  "envId": "{{ENV_ID}}",
+  "version": "1.0",
+  "framework": {
+    "name": "ai-career-map",
+    "plugins": {
+      "container": {
+        "use": "@cloudbase/container-plugin",
+        "inputs": {
+          "serviceName": "ai-career-map",
+          "servicePath": "/",
+          "localPath": "./",
+          "localDockerfile": "Dockerfile",
+          "containerPort": 3000,
+          "cpu": 0.5,
+          "mem": 1,
+          "minNum": 0,
+          "maxNum": 5,
+          "policyType": "cpu",
+          "policyThreshold": 60,
+          "envs": {
+            "NODE_ENV": "production"
+          }
+        }
+      }
+    }
+  }
+}
