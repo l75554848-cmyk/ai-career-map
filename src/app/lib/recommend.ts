@@ -1,6 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
-import { GenerateResult } from "../../types";
-import { TEMPLATES, Template, genericFallback } from "../../lib/templates";
+import { GenerateResult } from "../types";
+import { TEMPLATES, Template, genericFallback } from "./templates";
 
 export type RecommendRole = {
   id: string;
@@ -17,6 +16,17 @@ export type RecommendRole = {
 export type RecommendResponse = {
   summary: string;
   roles: RecommendRole[];
+};
+
+export type RecommendInput = {
+  major?: string;
+  stage?: string;
+  weeklyHours?: string;
+  timeToJob?: string;
+  existingSkills?: string;
+  interests?: string;
+  topN?: number;
+  extraInfo?: string;
 };
 
 /**
@@ -353,197 +363,173 @@ function scoreTemplate(
   return { score, matchedSkills, matchedInterests, reasons, weakMatched };
 }
 
-export async function POST(req: NextRequest) {
-  try {
-    const body = await req.json();
-    const {
-      major = "",
-      stage = "",
-      weeklyHours = "10",
-      timeToJob = "medium",
-      existingSkills = "",
-      interests = "",
-      topN = 3,
-      extraInfo = "",
-    } = body;
+/**
+ * 本地推荐函数（无需服务端，纯客户端运行）
+ */
+export function recommend(input: RecommendInput): RecommendResponse {
+  const {
+    major = "",
+    weeklyHours = "10",
+    timeToJob = "medium",
+    existingSkills = "",
+    interests = "",
+    topN = 3,
+    extraInfo = "",
+  } = input;
 
-    // 时间提示文案（根据计划求职时间给出不同建议）
-    const timeToJobHints: Record<string, string> = {
-      "exploring": "目前处于探索阶段，可先了解各方向的基础能力要求",
-      "urgent": "时间紧迫，建议优先突击核心技能、快速产出可展示的项目作品",
-      "soon": "时间较紧，建议聚焦目标岗位的高频技能，配合项目实战加速准备",
-      "medium": "时间适中，可系统补齐核心能力并积累 2-3 个项目经验",
-      "long": "时间充裕，建议从基础到进阶系统学习，同时深耕 1-2 个细分领域",
-      "deep": "长期规划，可追求扎实的基础与深度的专业积累，逐步建立竞争力",
-    };
+  // 时间提示文案（根据计划求职时间给出不同建议）
+  const timeToJobHints: Record<string, string> = {
+    "exploring": "目前处于探索阶段，可先了解各方向的基础能力要求",
+    "urgent": "时间紧迫，建议优先突击核心技能、快速产出可展示的项目作品",
+    "soon": "时间较紧，建议聚焦目标岗位的高频技能，配合项目实战加速准备",
+    "medium": "时间适中，可系统补齐核心能力并积累 2-3 个项目经验",
+    "long": "时间充裕，建议从基础到进阶系统学习，同时深耕 1-2 个细分领域",
+    "deep": "长期规划，可追求扎实的基础与深度的专业积累，逐步建立竞争力",
+  };
 
-    // 至少需要专业或技能其中之一
-    if (!major && !existingSkills && !interests) {
-      return NextResponse.json(
-        { error: "请至少填写专业背景、已有技能或兴趣中的一项" },
-        { status: 400 }
-      );
-    }
+  const { keywords: skillKeywords, weakened: weakenedSkills } = parseKeywords(`${major} ${existingSkills}`);
+  const { keywords: interestKeywords } = parseKeywords(interests);
 
-    const { keywords: skillKeywords, weakened: weakenedSkills } = parseKeywords(`${major} ${existingSkills}`);
-    const { keywords: interestKeywords } = parseKeywords(interests);
-
-    // 解析补充信息中的关键词，以低权重参与匹配
-    // 补充信息不是用户的核心技能声明，权重应远低于直接填写的技能
-    if (extraInfo) {
-      const { keywords: extraKws } = parseKeywords(extraInfo);
-      for (const ek of extraKws) {
-        if (ek.length >= 2 && !skillKeywords.includes(ek)) {
-          skillKeywords.push(ek);
-          // 补充信息中的关键词全部标记为弱化，避免泛化词（如"数据""分析"）主导匹配
-          weakenedSkills.add(ek);
-        }
+  // 解析补充信息中的关键词，以低权重参与匹配
+  if (extraInfo) {
+    const { keywords: extraKws } = parseKeywords(extraInfo);
+    for (const ek of extraKws) {
+      if (ek.length >= 2 && !skillKeywords.includes(ek)) {
+        skillKeywords.push(ek);
+        weakenedSkills.add(ek);
       }
     }
+  }
 
-    // 给所有模板打分
-    const scored = TEMPLATES.map((tpl) => {
-      const { score, matchedSkills, matchedInterests, reasons } = scoreTemplate(
-        tpl,
-        skillKeywords,
-        interestKeywords,
-        weakenedSkills
-      );
-      return { tpl, score, matchedSkills, matchedInterests, reasons };
-    });
+  // 给所有模板打分
+  const scored = TEMPLATES.map((tpl) => {
+    const { score, matchedSkills, matchedInterests, reasons } = scoreTemplate(
+      tpl,
+      skillKeywords,
+      interestKeywords,
+      weakenedSkills
+    );
+    return { tpl, score, matchedSkills, matchedInterests, reasons };
+  });
 
-    // 按分数倒序；同分时，优先匹配词更长的模板（更具体的匹配）
-    scored.sort((a, b) => {
-      if (b.score !== a.score) return b.score - a.score;
-      // 同分时，计算匹配到的关键词总长度，更长的更具体
-      const aLen = a.matchedSkills.reduce((s, k) => s + k.length, 0);
-      const bLen = b.matchedSkills.reduce((s, k) => s + k.length, 0);
-      return bLen - aLen;
-    });
+  // 按分数倒序；同分时，优先匹配词更长的模板（更具体的匹配）
+  scored.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    const aLen = a.matchedSkills.reduce((s, k) => s + k.length, 0);
+    const bLen = b.matchedSkills.reduce((s, k) => s + k.length, 0);
+    return bLen - aLen;
+  });
 
-    // 取出 Top N
-    const limit = Math.max(2, Math.min(5, Number(topN) || 3));
+  const limit = Math.max(2, Math.min(5, Number(topN) || 3));
+  const matched = scored.filter((s) => s.score > 0);
 
-    // 只保留有匹配分的模板（score > 0），过滤掉完全不相关的
-    const matched = scored.filter((s) => s.score > 0);
-
-    // 当没有任何匹配时，根据专业大类推荐具体岗位方向
-    if (matched.length === 0 && major) {
-      const majorLower = major.toLowerCase();
-      let careerRoles: { title: string; brief: string; reason: string }[] | null = null;
-      for (const entry of MAJOR_CAREER_MAP) {
-        if (entry.keywords.some((kw) => majorLower.includes(kw.toLowerCase()))) {
-          careerRoles = entry.roles;
-          break;
-        }
+  // 当没有任何匹配时，根据专业大类推荐具体岗位方向
+  if (matched.length === 0 && major) {
+    const majorLower = major.toLowerCase();
+    let careerRoles: { title: string; brief: string; reason: string }[] | null = null;
+    for (const entry of MAJOR_CAREER_MAP) {
+      if (entry.keywords.some((kw) => majorLower.includes(kw.toLowerCase()))) {
+        careerRoles = entry.roles;
+        break;
       }
-      // 没有命中映射表，使用通用推荐
-      if (!careerRoles) {
-        careerRoles = [
-          { title: "运营专员", brief: "负责产品日常运营、用户增长和活动策划", reason: "运营是入门门槛低、适用面广的方向" },
-          { title: "人力资源专员", brief: "负责招聘、培训、绩效等模块", reason: "HR对专业限制小，综合素质更重要" },
-          { title: "销售 / 商务拓展", brief: "负责客户开发和业务拓展", reason: "销售岗位看重沟通能力而非专业" },
-        ];
-      }
-      const roles: RecommendRole[] = careerRoles.slice(0, limit).map((r, idx) => {
-        const result = genericFallback({ major, targetRole: r.title, weeklyHours });
-        return {
-          id: `major-${idx}`,
-          title: r.title,
-          brief: r.brief,
-          pitch: r.reason,
-          matchScore: 1,
-          matchReasons: [r.reason],
-          matchedSkills: [],
-          matchedInterests: [],
-          result,
-        };
-      });
-      const timeHintFallback = timeToJobHints[timeToJob] || timeToJobHints["medium"];
-      const summary = `基于"${major}"背景，为你推荐以下${roles.length}个具体岗位方向。${timeHintFallback}。`;
-      return NextResponse.json({ summary, roles });
     }
-
-    // 取匹配的模板，不足 limit 时用通用兜底补充
-    const top = matched.slice(0, limit);
-
-    // 累计所有匹配的技能和兴趣（用于生成总结）
-    const allMatchedSkills = new Set<string>();
-    const allMatchedInterests = new Set<string>();
-    for (const item of top) {
-      for (const s of item.matchedSkills) allMatchedSkills.add(s);
-      for (const i of item.matchedInterests) allMatchedInterests.add(i);
+    if (!careerRoles) {
+      careerRoles = [
+        { title: "运营专员", brief: "负责产品日常运营、用户增长和活动策划", reason: "运营是入门门槛低、适用面广的方向" },
+        { title: "人力资源专员", brief: "负责招聘、培训、绩效等模块", reason: "HR对专业限制小，综合素质更重要" },
+        { title: "销售 / 商务拓展", brief: "负责客户开发和业务拓展", reason: "销售岗位看重沟通能力而非专业" },
+      ];
     }
-
-    // 组装返回结果
-    const roles: RecommendRole[] = top.map(({ tpl, score, matchedSkills, matchedInterests, reasons }) => ({
-      id: tpl.id,
-      title: tpl.title,
-      brief: tpl.brief,
-      pitch: tpl.pitch,
-      matchScore: score,
-      matchReasons: reasons,
-      matchedSkills,
-      matchedInterests,
-      result: tpl.build({ major: major || "未填写", weeklyHours }),
-    }));
-
-    // 如果匹配结果不足 limit，用专业大类对应的具体岗位补充
-    while (roles.length < limit && major) {
-      const majorLower = major.toLowerCase();
-      let fillRoles: { title: string; brief: string; reason: string }[] | null = null;
-      for (const entry of MAJOR_CAREER_MAP) {
-        if (entry.keywords.some((kw) => majorLower.includes(kw.toLowerCase()))) {
-          fillRoles = entry.roles;
-          break;
-        }
-      }
-      if (!fillRoles) {
-        fillRoles = [
-          { title: "运营专员", brief: "负责产品日常运营、用户增长和活动策划", reason: "运营是适用面广的方向" },
-          { title: "人力资源专员", brief: "负责招聘、培训、绩效等模块", reason: "HR对专业限制小" },
-          { title: "销售 / 商务拓展", brief: "负责客户开发和业务拓展", reason: "销售看重沟通能力而非专业" },
-        ];
-      }
-      // 找一个还没用过的岗位
-      const usedTitles = new Set(roles.map((r) => r.title));
-      const candidate = fillRoles.find((r) => !usedTitles.has(r.title));
-      if (!candidate) break;
-      const result = genericFallback({ major, targetRole: candidate.title, weeklyHours });
-      roles.push({
-        id: `major-fill-${roles.length}`,
-        title: candidate.title,
-        brief: candidate.brief,
-        pitch: candidate.reason,
-        matchScore: 0,
-        matchReasons: [candidate.reason],
+    const roles: RecommendRole[] = careerRoles.slice(0, limit).map((r, idx) => {
+      const result = genericFallback({ major, targetRole: r.title, weeklyHours });
+      return {
+        id: `major-${idx}`,
+        title: r.title,
+        brief: r.brief,
+        pitch: r.reason,
+        matchScore: 1,
+        matchReasons: [r.reason],
         matchedSkills: [],
         matchedInterests: [],
         result,
-      });
-    }
-
-    // 生成时间提示
-    const timeHint = timeToJobHints[timeToJob] || timeToJobHints["medium"];
-
-    // 生成总结
-    const summaryParts: string[] = [];
-    if (major) summaryParts.push(`基于"${major}"背景`);
-    if (allMatchedSkills.size > 0) {
-      summaryParts.push(`匹配到 ${allMatchedSkills.size} 项相关技能`);
-    }
-    if (allMatchedInterests.size > 0) {
-      summaryParts.push(`${allMatchedInterests.size} 项兴趣方向`);
-    }
-    const summary = `${summaryParts.join("，")}，为你推荐以下 ${roles.length} 个适配岗位。${timeHint}：`;
-
-    const response: RecommendResponse = { summary, roles };
-    return NextResponse.json(response);
-  } catch (err) {
-    console.error("[recommend] error:", err);
-    return NextResponse.json(
-      { error: "推荐请求处理失败" },
-      { status: 500 }
-    );
+      };
+    });
+    const timeHintFallback = timeToJobHints[timeToJob] || timeToJobHints["medium"];
+    const summary = `基于"${major}"背景，为你推荐以下${roles.length}个具体岗位方向。${timeHintFallback}。`;
+    return { summary, roles };
   }
+
+  // 取匹配的模板，不足 limit 时用通用兜底补充
+  const top = matched.slice(0, limit);
+
+  // 累计所有匹配的技能和兴趣（用于生成总结）
+  const allMatchedSkills = new Set<string>();
+  const allMatchedInterests = new Set<string>();
+  for (const item of top) {
+    for (const s of item.matchedSkills) allMatchedSkills.add(s);
+    for (const i of item.matchedInterests) allMatchedInterests.add(i);
+  }
+
+  // 组装返回结果
+  const roles: RecommendRole[] = top.map(({ tpl, score, matchedSkills, matchedInterests, reasons }) => ({
+    id: tpl.id,
+    title: tpl.title,
+    brief: tpl.brief,
+    pitch: tpl.pitch,
+    matchScore: score,
+    matchReasons: reasons,
+    matchedSkills,
+    matchedInterests,
+    result: tpl.build({ major: major || "未填写", weeklyHours }),
+  }));
+
+  // 如果匹配结果不足 limit，用专业大类对应的具体岗位补充
+  while (roles.length < limit && major) {
+    const majorLower = major.toLowerCase();
+    let fillRoles: { title: string; brief: string; reason: string }[] | null = null;
+    for (const entry of MAJOR_CAREER_MAP) {
+      if (entry.keywords.some((kw) => majorLower.includes(kw.toLowerCase()))) {
+        fillRoles = entry.roles;
+        break;
+      }
+    }
+    if (!fillRoles) {
+      fillRoles = [
+        { title: "运营专员", brief: "负责产品日常运营、用户增长和活动策划", reason: "运营是适用面广的方向" },
+        { title: "人力资源专员", brief: "负责招聘、培训、绩效等模块", reason: "HR对专业限制小" },
+        { title: "销售 / 商务拓展", brief: "负责客户开发和业务拓展", reason: "销售看重沟通能力而非专业" },
+      ];
+    }
+    const usedTitles = new Set(roles.map((r) => r.title));
+    const candidate = fillRoles.find((r) => !usedTitles.has(r.title));
+    if (!candidate) break;
+    const result = genericFallback({ major, targetRole: candidate.title, weeklyHours });
+    roles.push({
+      id: `major-fill-${roles.length}`,
+      title: candidate.title,
+      brief: candidate.brief,
+      pitch: candidate.reason,
+      matchScore: 0,
+      matchReasons: [candidate.reason],
+      matchedSkills: [],
+      matchedInterests: [],
+      result,
+    });
+  }
+
+  // 生成时间提示
+  const timeHint = timeToJobHints[timeToJob] || timeToJobHints["medium"];
+
+  // 生成总结
+  const summaryParts: string[] = [];
+  if (major) summaryParts.push(`基于"${major}"背景`);
+  if (allMatchedSkills.size > 0) {
+    summaryParts.push(`匹配到 ${allMatchedSkills.size} 项相关技能`);
+  }
+  if (allMatchedInterests.size > 0) {
+    summaryParts.push(`${allMatchedInterests.size} 项兴趣方向`);
+  }
+  const summary = `${summaryParts.join("，")}，为你推荐以下 ${roles.length} 个适配岗位。${timeHint}：`;
+
+  return { summary, roles };
 }

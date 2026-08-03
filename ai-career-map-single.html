@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AI Career Map</title>
+<style>
+/* ============ CSS 变量与基础 ============ */
+:root {
+  --accent: #6366f1;
+  --accent2: #14b8a6;
+  --accent3: #f59e0b;
+  --danger: #ef4444;
+  --ink: #0f1729;
+  --muted: #64748b;
+  --bg: #f7f9fc;
+  --bg2: #ffffff;
+  --bg3: #f0f4fa;
+  --rule: #e2e8f0;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html {
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  /* 双层径向渐变光晕 */
+  background-image:
+    radial-gradient(ellipse at 20% 0%, rgba(99,102,241,0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 100%, rgba(20,184,166,0.06) 0%, transparent 50%);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  width: 100%;
+  line-height: 1.6;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+/* ============ 容器 ============ */
+.container {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+  min-height: 100vh;
+}
+
+/* ============ 视图切换 ============ */
+.view { display: none; }
+.view.active { display: block; }
+
+/* ============ 渐变文字 ============ */
+.title-gradient {
+  font-size: 28px;
+  font-weight: 800;
+  text-align: center;
+  background: linear-gradient(135deg, #6366f1, #14b8a6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 8px;
+  letter-spacing: -0.5px;
+}
+
+.subtitle {
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 28px;
+}
+
+/* ============ 卡片 ============ */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+/* ============ 模式选择卡片 ============ */
+.mode-card {
+  background: var(--bg2);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.mode-card:hover, .mode-card:active {
+  border-color: var(--accent);
+  box-shadow: 0 4px 16px rgba(99,102,241,0.12);
+  transform: translateY(-1px);
+}
+.mode-emoji { font-size: 28px; line-height: 1; flex-shrink: 0; }
+.mode-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+.mode-card p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+/* ============ 隐私提示 ============ */
+.privacy-note {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 20px;
+  padding: 12px;
+  background: var(--bg3);
+  border-radius: 8px;
+}
+
+/* ============ 按钮 ============ */
+.btn-primary {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #6366f1, #14b8a6);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+.btn-primary:hover { box-shadow: 0 4px 16px rgba(99,102,241,0.35); transform: translateY(-1px); }
+.btn-primary:active { transform: translateY(0); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-secondary {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--bg2);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+.btn-back {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 4px 0;
+  margin-bottom: 12px;
+  font-family: inherit;
+}
+.btn-back:hover { color: var(--accent); }
+
+.btn-row { display: flex; gap: 12px; margin-top: 24px; }
+.btn-row > button { flex: 1; }
+
+/* ============ 表单 ============ */
+.form-group { margin-bottom: 16px; }
+.form-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+.form-group input[type="text"],
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  font-size: 15px;
+  font-family: inherit;
+  background: var(--bg2);
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: var(--accent);
+}
+.form-group textarea { resize: vertical; min-height: 64px; }
+.form-hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+/* ============ Range Slider ============ */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  width: 100%;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--bg3);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-top: -8px;
+  box-shadow: 0 2px 6px rgba(99,102,241,0.3);
+  transition: transform 0.15s ease;
+}
+input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+input[type="range"]::-moz-range-track {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--bg3);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: none;
+  box-shadow: 0 2px 6px rgba(99,102,241,0.3);
+}
+.range-value {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-top: 4px;
+}
+
+/* ============ Select 样式 ============ */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 30px !important;
+}
+
+/* ============ 动画 ============ */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-in-up { animation: fadeInUp 0.4s ease-out both; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ============ Spinner ============ */
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--bg3);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto 20px;
+}
+
+/* ============ 加载页 ============ */
+.loading-wrap {
+  text-align: center;
+  padding: 80px 20px;
+}
+.loading-text {
+  font-size: 15px;
+  color: var(--muted);
+  min-height: 24px;
+}
+
+/* ============ 进度条 ============ */
+.progress-bar {
+  width: 100%;
+  height: 4px;
+  background: var(--bg3);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+
+/* ============ 自评维度 ============ */
+.assess-item {
+  background: var(--bg2);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.assess-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.assess-item-name { font-size: 15px; font-weight: 700; }
+.assess-item-score {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--accent);
+}
+.assess-ref {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 8px;
+  line-height: 1.5;
+}
+.assess-ref span { font-weight: 600; color: var(--ink); }
+
+/* ============ Chips ============ */
+.chips-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  padding: 8px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 20px;
+  font-size: 14px;
+  cursor: pointer;
+  background: var(--bg2);
+  transition: all 0.2s ease;
+  user-select: none;
+}
+.chip.selected {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.chip.selected-single {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+/* ============ 推荐方向卡片 ============ */
+.rec-card {
+  background: var(--bg2);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.rec-card:hover { border-color: var(--accent); box-shadow: 0 4px 12px rgba(99,102,241,0.1); }
+.rec-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.rec-card-name { font-size: 16px; font-weight: 700; }
+.match-tag {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.match-high { background: rgba(20,184,166,0.12); color: #0d9488; }
+.match-mid { background: rgba(245,158,11,0.12); color: #b45309; }
+.match-low { background: var(--bg3); color: var(--muted); }
+.rec-card-reason { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+/* ============ 结果页区块 ============ */
+.result-section {
+  background: var(--bg2);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+.result-section h2 {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+/* 雷达图容器 */
+.radar-wrap {
+  position: relative;
+  width: 100%;
+}
+.radar-legend {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.radar-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: rgba(99,102,241,0.2);
+  border: 1px solid var(--accent);
+}
+
+/* ============ 差距清单 ============ */
+.gap-item {
+  background: var(--bg3);
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+.gap-item:last-child { margin-bottom: 0; }
+.gap-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.gap-name { font-size: 14px; font-weight: 700; }
+.gap-cat {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.cat-core { background: rgba(99,102,241,0.12); color: var(--accent); }
+.cat-aux { background: rgba(20,184,166,0.12); color: #0d9488; }
+.cat-bonus { background: rgba(245,158,11,0.12); color: #b45309; }
+.gap-levels {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.gap-levels strong { color: var(--ink); }
+.gap-levels .gap-num { color: var(--danger); font-weight: 700; }
+.gap-bar {
+  width: 100%;
+  height: 6px;
+  background: var(--rule);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.gap-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 3px;
+  animation: skillBarFill 0.6s ease-out;
+}
+@keyframes skillBarFill { from { width: 0; } }
+.gap-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+/* ============ 学习路线时间线 ============ */
+.roadmap-timeline {
+  position: relative;
+  padding-left: 24px;
+}
+.roadmap-timeline::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: var(--rule);
+}
+.phase-item {
+  position: relative;
+  margin-bottom: 20px;
+}
+.phase-item:last-child { margin-bottom: 0; }
+.phase-dot {
+  position: absolute;
+  left: -24px;
+  top: 4px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--bg2);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.phase-card {
+  background: var(--bg3);
+  border-radius: 10px;
+  padding: 14px;
+}
+.phase-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px; gap: 8px; }
+.phase-name { font-size: 14px; font-weight: 700; }
+.phase-duration {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: rgba(245,158,11,0.12);
+  color: #b45309;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.phase-goal { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+.task-list { list-style: none; margin-bottom: 10px; }
+.task-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 0;
+  font-size: 13px;
+  cursor: pointer;
+}
+.task-item input[type="checkbox"] {
+  margin-top: 2px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.task-item label { cursor: pointer; line-height: 1.5; }
+.task-item.done label { text-decoration: line-through; color: var(--muted); }
+.phase-resources, .phase-projects {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 6px;
+  line-height: 1.6;
+}
+.phase-resources span, .phase-projects span {
+  display: inline-block;
+  margin-right: 6px;
+}
+
+/* ============ 技能迁移 ============ */
+.transfer-item {
+  background: var(--bg3);
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 8px;
+}
+.transfer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.transfer-name { font-size: 14px; font-weight: 700; }
+.transfer-level {
+  font-size: 11px;
+  padding: 1px 8px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.transfer-high { background: rgba(20,184,166,0.12); color: #0d9488; }
+.transfer-mid { background: rgba(245,158,11,0.12); color: #b45309; }
+.transfer-scenario { font-size: 12px; color: var(--muted); line-height: 1.5; }
+.hidden-advantage {
+  background: linear-gradient(135deg, rgba(99,102,241,0.05), rgba(20,184,166,0.05));
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 14px;
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.6;
+}
+.sub-section-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 14px 0 8px;
+}
+
+/* ============ 保存标签 ============ */
+.saved-tag {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  background: rgba(20,184,166,0.08);
+  border: 1px solid rgba(20,184,166,0.2);
+  border-radius: 10px;
+  color: #0d9488;
+  font-size: 15px;
+  font-weight: 600;
+  margin-top: 24px;
+}
+
+/* ============ 我的地图 ============ */
+.my-maps-section { margin-top: 24px; }
+.my-maps-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.my-maps-title .arrow { transition: transform 0.2s ease; font-size: 12px; }
+.my-maps-title .arrow.open { transform: rotate(90deg); }
+.my-maps-list { display: none; }
+.my-maps-list.open { display: block; }
+.session-card {
+  background: var(--bg2);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.session-card:hover { border-color: var(--accent); }
+.session-info { flex: 1; min-width: 0; }
+.session-role { font-size: 14px; font-weight: 700; }
+.session-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.session-rate {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent2);
+  margin-top: 2px;
+}
+.session-delete {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 18px;
+  cursor: pointer;
+  padding: 4px 8px;
+  flex-shrink: 0;
+  line-height: 1;
+}
+.session-delete:hover { color: var(--danger); }
+.empty-maps { font-size: 13px; color: var(--muted); text-align: center; padding: 16px; }
+
+/* ============ 移动端 ============ */
+@media (max-width: 640px) {
+  input, select, textarea, button { font-size: 16px !important; }
+}
+
+/* 防止溢出 */
+img, svg { max-width: 100%; }
+.flex > * { min-width: 0; }
+
+/* Section title */
+.section-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+.step-indicator {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<!-- ============ 视图1：模式选择（首页） ============ -->
+<div id="view-mode-select" class="view active">
+  <h1 class="title-gradient fade-in-up">AI Career Map</h1>
+  <p class="subtitle fade-in-up" style="animation-delay:50ms">AI 驱动的职业能力地图，帮你看清差距、规划路线</p>
+
+  <div class="mode-card fade-in-up" style="animation-delay:100ms" onclick="startPathA()">
+    <span class="mode-emoji">🎯</span>
+    <div>
+      <h3>已有目标岗位</h3>
+      <p>你知道想做什么，直接分析能力差距和学习路线</p>
+    </div>
+  </div>
+
+  <div class="mode-card fade-in-up" style="animation-delay:150ms" onclick="startPathB()">
+    <span class="mode-emoji">🧭</span>
+    <div>
+      <h3>不知道做什么</h3>
+      <p>回答几个问题，AI 为你推荐 2-3 个适配方向</p>
+    </div>
+  </div>
+
+  <p class="privacy-note fade-in-up" style="animation-delay:200ms">
+    🔒 你的数据仅保存在本地浏览器中，我们不会上传或存储任何个人信息。
+  </p>
+
+  <!-- 我的地图入口 -->
+  <div class="my-maps-section fade-in-up" style="animation-delay:250ms" id="my-maps-section">
+    <div class="my-maps-title" onclick="toggleMyMaps()">
+      <span class="arrow" id="maps-arrow">▶</span>
+      <span>我的地图</span>
+      <span id="maps-count" style="font-size:12px;color:var(--muted);font-weight:400"></span>
+    </div>
+    <div class="my-maps-list" id="my-maps-list"></div>
+  </div>
+</div>
+
+<!-- ============ 视图2：路径A - 已有目标岗位表单 ============ -->
+<div id="view-path-a-form" class="view">
+  <button class="btn-back" onclick="showView('view-mode-select')">← 返回</button>
+  <h2 class="section-title">填写你的信息</h2>
+
+  <div class="form-group">
+    <label>专业</label>
+    <input type="text" id="pa-major" placeholder="如：计算机科学 / 英语 / 机械工程">
+  </div>
+
+  <div class="form-group">
+    <label>目标岗位</label>
+    <input type="text" id="pa-role" list="role-list" placeholder="选择或输入目标岗位">
+    <datalist id="role-list">
+      <option value="产品经理">
+      <option value="AI产品经理">
+      <option value="前端开发">
+      <option value="后端开发">
+      <option value="数据分析师">
+      <option value="UI设计师">
+      <option value="运营专员">
+      <option value="市场专员">
+      <option value="人力资源">
+      <option value="法务">
+    </datalist>
+  </div>
+
+  <div class="form-group">
+    <label>已有技能</label>
+    <input type="text" id="pa-skills" placeholder="如：Python, Excel, 沟通表达">
+  </div>
+
+  <div class="form-group">
+    <label>当前阶段</label>
+    <select id="pa-stage">
+      <option value="">请选择...</option>
+      <option value="大一">大一</option>
+      <option value="大二">大二</option>
+      <option value="大三">大三</option>
+      <option value="大四">大四</option>
+      <option value="应届">应届</option>
+      <option value="工作1-3年">工作1-3年</option>
+      <option value="工作3-5年">工作3-5年</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label>每周学习时长</label>
+    <input type="range" id="pa-hours" min="5" max="30" value="10" oninput="document.getElementById('pa-hours-val').textContent=this.value+' 小时'">
+    <div class="range-value" id="pa-hours-val">10 小时</div>
+  </div>
+
+  <div class="form-group">
+    <label>期望城市（可选）</label>
+    <input type="text" id="pa-city" placeholder="如：北京 / 上海 / 深圳">
+  </div>
+
+  <div class="form-group">
+    <label>备注（可选）</label>
+    <textarea id="pa-note" placeholder="其他想说的，比如兴趣、限制条件..."></textarea>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn-secondary" onclick="showView('view-mode-select')">返回</button>
+    <button class="btn-primary" onclick="submitPathA()">生成我的地图</button>
+  </div>
+</div>
+
+<!-- ============ 视图3：路径B - 探索方向 Step1 ============ -->
+<div id="view-path-b-step1" class="view">
+  <button class="btn-back" onclick="showView('view-mode-select')">← 返回</button>
+  <div class="step-indicator">Step 1 / 3</div>
+  <h2 class="section-title">先了解一下你的背景</h2>
+
+  <div class="form-group">
+    <label>专业</label>
+    <input type="text" id="pb-major" placeholder="如：计算机科学 / 英语 / 机械工程">
+  </div>
+
+  <div class="form-group">
+    <label>已有技能</label>
+    <input type="text" id="pb-skills" placeholder="如：Python, Excel, 沟通表达">
+  </div>
+
+  <button class="btn-primary" style="margin-top:16px" onclick="submitPathB1()">下一步</button>
+</div>
+
+<!-- ============ 视图4：路径B - Step2 ============ -->
+<div id="view-path-b-step2" class="view">
+  <button class="btn-back" onclick="showView('view-path-b-step1')">← 返回</button>
+  <div class="step-indicator">Step 2 / 3</div>
+  <h2 class="section-title">你不喜欢做什么？</h2>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:16px">多选，帮助我们排除不适合的方向</p>
+
+  <div class="chips-wrap" id="pb-dislikes">
+    <div class="chip" data-val="写代码" onclick="toggleChip(this)">💻 写代码</div>
+    <div class="chip" data-val="做销售" onclick="toggleChip(this)">📊 做销售</div>
+    <div class="chip" data-val="写文案" onclick="toggleChip(this)">✍️ 写文案</div>
+    <div class="chip" data-val="做数据分析" onclick="toggleChip(this)">📈 做数据分析</div>
+    <div class="chip" data-val="做设计" onclick="toggleChip(this)">🎨 做设计</div>
+    <div class="chip" data-val="与人沟通谈判" onclick="toggleChip(this)">🤝 与人沟通谈判</div>
+  </div>
+
+  <button class="btn-primary" style="margin-top:24px" onclick="submitPathB2()">下一步</button>
+</div>
+
+<!-- ============ 视图5：路径B - Step3 ============ -->
+<div id="view-path-b-step3" class="view">
+  <button class="btn-back" onclick="showView('view-path-b-step2')">← 返回</button>
+  <div class="step-indicator">Step 3 / 3</div>
+  <h2 class="section-title">你偏好的工作节奏？</h2>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:16px">单选</p>
+
+  <div class="chips-wrap" id="pb-rhythm" style="flex-direction:column;gap:10px">
+    <div class="chip" data-val="独立深度工作" onclick="selectSingleChip(this,'pb-rhythm')" style="text-align:left;padding:14px">🧠 独立深度工作<br><span style="font-size:12px;color:var(--muted)">专注编码、分析、写作</span></div>
+    <div class="chip" data-val="团队协作" onclick="selectSingleChip(this,'pb-rhythm')" style="text-align:left;padding:14px">👥 团队协作<br><span style="font-size:12px;color:var(--muted)">讨论、共创、推动项目</span></div>
+    <div class="chip" data-val="对外沟通" onclick="selectSingleChip(this,'pb-rhythm')" style="text-align:left;padding:14px">📞 对外沟通<br><span style="font-size:12px;color:var(--muted)">客户、用户、合作伙伴</span></div>
+    <div class="chip" data-val="混合模式" onclick="selectSingleChip(this,'pb-rhythm')" style="text-align:left;padding:14px">🔀 混合模式<br><span style="font-size:12px;color:var(--muted)">以上都有，灵活切换</span></div>
+  </div>
+
+  <button class="btn-primary" style="margin-top:24px" onclick="submitPathB3()">查看推荐方向</button>
+</div>
+
+<!-- ============ 视图6：路径B - 推荐结果 ============ -->
+<div id="view-path-b-result" class="view">
+  <button class="btn-back" onclick="showView('view-path-b-step3')">← 返回</button>
+  <h2 class="section-title">为你推荐的方向</h2>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:16px">选择一个方向，继续生成你的能力地图</p>
+  <div id="pb-result-list"></div>
+</div>
+
+<!-- ============ 视图7：能力自评 ============ -->
+<div id="view-assessment" class="view">
+  <button class="btn-back" onclick="goBackFromAssessment()">← 返回</button>
+  <h2 class="section-title">能力自评</h2>
+  <div class="progress-bar">
+    <div class="progress-fill" id="assess-progress" style="width:0%"></div>
+  </div>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:16px">请根据真实情况给自己打分（1-5分），这将影响分析结果的准确性</p>
+  <div id="assess-list"></div>
+  <button class="btn-primary" style="margin-top:20px" onclick="submitAssessment()">查看结果</button>
+</div>
+
+<!-- ============ 视图8：加载页 ============ -->
+<div id="view-loading" class="view">
+  <div class="loading-wrap">
+    <div class="spinner"></div>
+    <div class="loading-text" id="loading-text">正在加载岗位模板...</div>
+  </div>
+</div>
+
+<!-- ============ 视图9：结果页 ============ -->
+<div id="view-result" class="view">
+  <div id="result-content"></div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+// ================================================================
+// ==================== 数据定义（硬编码简化版） ====================
+// ================================================================
+
+// localStorage key
+var STORAGE_KEY = "ai-career-map-session";
+var MAX_SESSIONS = 5;
+
+// 5个自评维度
+var DIMENSIONS = ["逻辑思维", "沟通表达", "学习能力", "数据分析", "抗压能力"];
+
+// 自评维度参考标准
+var ASSESSMENT_REF = {
+  "逻辑思维": { low: "难以理解复杂因果关系", mid: "能理解并分析一般逻辑问题", high: "能独立拆解复杂问题并找到关键路径" },
+  "沟通表达": { low: "表达时经常词不达意", mid: "能清楚表达自己的想法", high: "能清晰地向不同背景的人解释复杂概念" },
+  "学习能力": { low: "学新东西很慢容易放弃", mid: "有一定自学能力", high: "能快速掌握新领域并动手实践" },
+  "数据分析": { low: "看到数字就头疼", mid: "能用Excel做基础分析", high: "能用数据支撑观点并发现趋势" },
+  "抗压能力": { low: "deadline一近就焦虑", mid: "有一定抗压能力", high: "能在高压下保持冷静按时交付" }
+};
+
+// 加载步骤文案
+var LOADING_STEPS = [
+  "正在加载岗位模板...",
+  "正在计算你的能力差距...",
+  "正在匹配可迁移技能...",
+  "正在生成学习路线..."
+];
+
+// 岗位数据模板（6个常见岗位 + 1个通用模板）
+// source: 对应的自评维度，用于计算当前水平
+var JOB_DATA = {
+  "产品经理": {
+    skills: [
+      { name: "产品思维", category: "core", target: 4, source: "逻辑思维", gap: "建立系统化的产品决策框架，理解用户价值公式" },
+      { name: "PRD撰写", category: "core", target: 4, source: "沟通表达", gap: "能独立完成功能级PRD，含完整场景与验收标准" },
+      { name: "用户调研", category: "aux", target: 3, source: "沟通表达", gap: "掌握基础调研方法，能设计问卷和访谈大纲" },
+      { name: "数据分析", category: "aux", target: 3, source: "数据分析", gap: "从数据中发现用户行为模式，支撑产品决策" },
+      { name: "原型设计", category: "bonus", target: 3, source: "学习能力", gap: "用Figma/Axure快速产出可交互原型" }
+    ],
+    phases: [
+      { phase: "产品思维入门", goal: "理解产品经理的核心职责与日常工作", duration: "第1-4周",
+        tasks: ["阅读《俞军产品方法论》前3章", "拆解一个产品的PRD（如豆包/Notion）", "完成1份竞品分析报告"],
+        resources: ["📚 《俞军产品方法论》", "📚 人人都是产品经理社区"],
+        projects: ["✨ 用1页纸拆解某APP的用户场景与核心功能"] },
+      { phase: "需求与文档", goal: "掌握需求分析与PRD撰写能力", duration: "第5-8周",
+        tasks: ["学习PRD标准模板与结构", "为一个功能写完整PRD", "练习需求评审演讲"],
+        resources: ["📚 《有效需求分析》"],
+        projects: ["✨ 完成一份功能级PRD（含流程图+原型）"] },
+      { phase: "数据驱动决策", goal: "用数据支撑产品决策", duration: "第9-12周",
+        tasks: ["学习SQL基础查询", "掌握漏斗分析与留存分析", "搭建一个数据看板"],
+        resources: ["📚 《数据化运营》"],
+        projects: ["✨ 用数据分析找出一个产品的优化点"] },
+      { phase: "项目实战", goal: "完整经历一个产品从0到1", duration: "第13-16周",
+        tasks: ["选择一个真实问题做MVP", "完成设计、开发协调、上线", "收集用户反馈并迭代"],
+        resources: ["📚 《精益创业》"],
+        projects: ["✨ 上线一个完整的产品MVP"] }
+    ],
+    totalWeeks: 16
+  },
+  "前端开发": {
+    skills: [
+      { name: "HTML/CSS", category: "core", target: 4, source: "学习能力", gap: "掌握语义化标签、Flexbox/Grid布局、响应式设计" },
+      { name: "JavaScript", category: "core", target: 4, source: "逻辑思维", gap: "深入理解原型链、闭包、异步编程、ES6+特性" },
+      { name: "React/Vue框架", category: "core", target: 4, source: "学习能力", gap: "掌握组件化思想、状态管理、生命周期" },
+      { name: "HTTP与API", category: "aux", target: 3, source: "逻辑思维", gap: "理解RESTful API设计、跨域、缓存策略" },
+      { name: "性能优化", category: "bonus", target: 3, source: "逻辑思维", gap: "掌握首屏优化、懒加载、打包优化等技巧" }
+    ],
+    phases: [
+      { phase: "HTML/CSS基础", goal: "掌握页面结构与样式布局", duration: "第1-3周",
+        tasks: ["学习HTML语义化标签", "掌握CSS Flexbox和Grid布局", "完成3个静态页面练习"],
+        resources: ["📚 MDN Web Docs", "📚 CSS-Tricks"],
+        projects: ["✨ 仿写一个企业官网首页"] },
+      { phase: "JavaScript核心", goal: "掌握JS语法与编程思维", duration: "第4-7周",
+        tasks: ["学习ES6+新特性", "理解闭包、原型链、this指向", "掌握异步编程（Promise/async-await）"],
+        resources: ["📚 《JavaScript高级程序设计》", "📚 阮一峰ES6教程"],
+        projects: ["✨ 用原生JS实现一个Todo App"] },
+      { phase: "框架入门", goal: "掌握React或Vue框架开发", duration: "第8-12周",
+        tasks: ["学习React组件与Hooks（或Vue3组合式API）", "掌握状态管理（Redux/Pinia）", "完成一个CRUD应用"],
+        resources: ["📚 React官方文档", "📚 Vue3官方文档"],
+        projects: ["✨ 用框架实现一个天气查询应用"] },
+      { phase: "工程化与实战", goal: "掌握前端工程化与部署", duration: "第13-16周",
+        tasks: ["学习Webpack/Vite构建工具", "掌握Git版本控制与协作流程", "学习CI/CD基础与部署"],
+        resources: ["📚 Vite官方文档"],
+        projects: ["✨ 完成一个完整项目并部署上线"] }
+    ],
+    totalWeeks: 16
+  },
+  "数据分析师": {
+    skills: [
+      { name: "SQL查询", category: "core", target: 4, source: "逻辑思维", gap: "熟练掌握多表连接、子查询、窗口函数" },
+      { name: "Python数据处理", category: "core", target: 4, source: "逻辑思维", gap: "掌握Pandas/NumPy进行数据清洗与分析" },
+      { name: "统计学基础", category: "core", target: 4, source: "数据分析", gap: "理解假设检验、回归分析、A/B测试原理" },
+      { name: "数据可视化", category: "aux", target: 3, source: "沟通表达", gap: "用图表有效传达数据洞察" },
+      { name: "业务理解", category: "aux", target: 3, source: "沟通表达", gap: "将数据分析与业务决策紧密结合" }
+    ],
+    phases: [
+      { phase: "SQL与数据库基础", goal: "掌握数据查询能力", duration: "第1-4周",
+        tasks: ["学习SQL基础语法（SELECT/JOIN/GROUP BY）", "掌握窗口函数与子查询", "在LeetCode/牛客刷50道SQL题"],
+        resources: ["📚 SQLZoo", "📚 《SQL必知必会》"],
+        projects: ["✨ 对一份电商数据做完整的SQL分析"] },
+      { phase: "Python数据分析", goal: "掌握Python数据处理能力", duration: "第5-8周",
+        tasks: ["学习Pandas数据操作", "掌握NumPy数值计算", "完成数据清洗与预处理练习"],
+        resources: ["📚 《利用Python进行数据分析》"],
+        projects: ["✨ 用Pandas分析一份真实数据集"] },
+      { phase: "统计学与可视化", goal: "建立统计思维与可视化能力", duration: "第9-12周",
+        tasks: ["学习描述统计与推断统计", "掌握A/B测试方法论", "学习Matplotlib/Seaborn可视化"],
+        resources: ["📚 《统计思维》", "📚 Kaggle教程"],
+        projects: ["✨ 完成一份含图表的数据分析报告"] },
+      { phase: "业务分析实战", goal: "将数据分析应用于业务场景", duration: "第13-16周",
+        tasks: ["学习用户分群与漏斗分析", "完成一个完整的分析项目", "练习用数据讲故事"],
+        resources: ["📚 《数据化运营》"],
+        projects: ["✨ 完成一个端到端的数据分析项目"] }
+    ],
+    totalWeeks: 16
+  },
+  "UI设计师": {
+    skills: [
+      { name: "视觉设计", category: "core", target: 4, source: "学习能力", gap: "掌握色彩、排版、构图等视觉设计基础" },
+      { name: "交互设计", category: "core", target: 4, source: "逻辑思维", gap: "理解用户行为流程，设计合理的交互逻辑" },
+      { name: "设计工具", category: "core", target: 4, source: "学习能力", gap: "熟练使用Figma进行UI设计" },
+      { name: "用户研究", category: "aux", target: 3, source: "沟通表达", gap: "掌握基础的用户调研与可用性测试方法" },
+      { name: "设计系统", category: "bonus", target: 3, source: "学习能力", gap: "理解组件化设计思维，建立设计规范" }
+    ],
+    phases: [
+      { phase: "设计基础", goal: "建立视觉设计基本功", duration: "第1-4周",
+        tasks: ["学习色彩理论与配色方法", "掌握排版与字体设计", "练习UI临摹（dribbble作品）"],
+        resources: ["📚 《设计心理学》", "📚 Dribbble"],
+        projects: ["✨ 临摹5个优秀的UI界面"] },
+      { phase: "Figma工具精通", goal: "熟练使用Figma进行设计", duration: "第5-8周",
+        tasks: ["学习Figma基础操作", "掌握组件与自动布局", "完成一个APP的完整界面设计"],
+        resources: ["📚 Figma官方教程"],
+        projects: ["✨ 用Figma设计一个完整APP界面"] },
+      { phase: "交互与体验", goal: "掌握交互设计原理", duration: "第9-12周",
+        tasks: ["学习交互设计原则", "掌握用户流程图与线框图", "制作可交互原型"],
+        resources: ["📚 《About Face》"],
+        projects: ["✨ 设计一个含交互原型的完整流程"] },
+      { phase: "设计系统与实战", goal: "建立系统化设计思维", duration: "第13-16周",
+        tasks: ["学习设计系统的构建方法", "完成一个设计规范文档", "参与一个真实项目设计"],
+        resources: ["📚 Material Design规范"],
+        projects: ["✨ 搭建一套完整的设计系统"] }
+    ],
+    totalWeeks: 16
+  },
+  "运营专员": {
+    skills: [
+      { name: "文案写作", category: "core", target: 4, source: "沟通表达", gap: "能写出吸引目标用户的文案，掌握不同平台风格" },
+      { name: "数据分析", category: "core", target: 3, source: "数据分析", gap: "能通过数据评估运营效果并优化策略" },
+      { name: "用户增长", category: "aux", target: 3, source: "逻辑思维", gap: "掌握AARRR模型，理解增长漏斗" },
+      { name: "活动策划", category: "aux", target: 3, source: "沟通表达", gap: "能独立策划并执行线上活动" },
+      { name: "社群运营", category: "bonus", target: 3, source: "沟通表达", gap: "维护社群活跃度，建立用户归属感" }
+    ],
+    phases: [
+      { phase: "运营基础", goal: "理解运营的核心逻辑与方法论", duration: "第1-3周",
+        tasks: ["学习运营分类（内容/用户/活动）", "阅读《运营之光》前5章", "分析3个产品的运营策略"],
+        resources: ["📚 《运营之光》"],
+        projects: ["✨ 撰写一份产品运营分析报告"] },
+      { phase: "内容与文案", goal: "掌握内容运营与文案写作", duration: "第4-7周",
+        tasks: ["学习不同平台的文案风格", "练习写10篇不同类型文案", "掌握内容选题与策划方法"],
+        resources: ["📚 《文案训练手册》"],
+        projects: ["✨ 运营一个自媒体账号持续2周"] },
+      { phase: "数据与增长", goal: "用数据驱动运营决策", duration: "第8-11周",
+        tasks: ["学习AARRR增长模型", "掌握漏斗分析与留存分析", "学习Excel/SQL基础数据处理"],
+        resources: ["📚 《增长黑客》"],
+        projects: ["✨ 为一个产品设计增长方案"] },
+      { phase: "活动策划实战", goal: "独立策划并执行运营活动", duration: "第12-16周",
+        tasks: ["学习活动策划SOP", "设计一个完整的线上活动方案", "模拟活动执行与复盘"],
+        resources: ["📚 各大平台运营案例库"],
+        projects: ["✨ 策划并执行一次完整的运营活动"] }
+    ],
+    totalWeeks: 16
+  },
+  "人力资源": {
+    skills: [
+      { name: "招聘与选拔", category: "core", target: 4, source: "沟通表达", gap: "掌握面试技巧、人才评估方法、招聘渠道管理" },
+      { name: "员工关系", category: "core", target: 4, source: "沟通表达", gap: "处理员工关系问题，维护良好的组织氛围" },
+      { name: "绩效管理", category: "aux", target: 3, source: "逻辑思维", gap: "理解绩效管理工具（OKR/KPI），能设计评估方案" },
+      { name: "HR数据分析", category: "aux", target: 3, source: "数据分析", gap: "用数据支撑人力资源决策（离职率/人效等）" },
+      { name: "培训发展", category: "bonus", target: 3, source: "学习能力", gap: "设计培训体系，推动员工成长" }
+    ],
+    phases: [
+      { phase: "HR基础", goal: "理解人力资源管理全貌", duration: "第1-3周",
+        tasks: ["学习HR六大模块", "阅读《HR+三支柱》", "了解劳动法基础"],
+        resources: ["📚 《HR+三支柱》", "📚 《劳动合同法》"],
+        projects: ["✨ 绘制一份HR模块思维导图"] },
+      { phase: "招聘实战", goal: "掌握招聘全流程", duration: "第4-8周",
+        tasks: ["学习岗位JD撰写", "掌握行为面试法（STAR）", "模拟面试练习"],
+        resources: ["📚 《招聘面试技术》"],
+        projects: ["✨ 为一个岗位设计完整招聘流程"] },
+      { phase: "绩效与薪酬", goal: "掌握绩效与薪酬管理", duration: "第9-12周",
+        tasks: ["学习OKR与KPI设计", "掌握薪酬结构设计", "分析一个企业的绩效体系"],
+        resources: ["📚 《OKR工作法》"],
+        projects: ["✨ 设计一份部门绩效方案"] },
+      { phase: "组织发展", goal: "理解组织发展与人才管理", duration: "第13-16周",
+        tasks: ["学习人才盘点方法", "掌握培训体系设计", "了解企业文化建设"],
+        resources: ["📚 《组织行为学》"],
+        projects: ["✨ 设计一份员工培训计划"] }
+    ],
+    totalWeeks: 16
+  },
+  // 通用模板（当目标岗位不匹配时使用）
+  "通用": {
+    skills: [
+      { name: "核心专业技能", category: "core", target: 4, source: "逻辑思维", gap: "掌握目标岗位的核心专业技能与知识体系" },
+      { name: "沟通协作", category: "core", target: 4, source: "沟通表达", gap: "能在团队中有效沟通，推动项目落地" },
+      { name: "持续学习", category: "aux", target: 3, source: "学习能力", gap: "保持对新知识、新技术的学习热情" },
+      { name: "数据分析", category: "aux", target: 3, source: "数据分析", gap: "用数据辅助决策，量化工作成果" },
+      { name: "项目管理", category: "bonus", target: 3, source: "抗压能力", gap: "在压力下按期交付，管理多方预期" }
+    ],
+    phases: [
+      { phase: "行业认知", goal: "建立对目标领域的基本认知", duration: "第1-4周",
+        tasks: ["阅读行业入门书籍", "关注行业媒体与资讯", "梳理行业核心术语"],
+        resources: ["📚 行业入门书籍", "📚 行业媒体"],
+        projects: ["✨ 撰写一份行业认知笔记"] },
+      { phase: "核心技能", goal: "掌握岗位核心技能", duration: "第5-10周",
+        tasks: ["系统学习核心专业知识", "完成3-5个练习项目", "建立个人知识库"],
+        resources: ["📚 专业教材", "📚 在线课程"],
+        projects: ["✨ 完成一个技能应用项目"] },
+      { phase: "实战积累", goal: "在真实场景中应用技能", duration: "第11-16周",
+        tasks: ["参与一个真实项目", "建立作品集", "复盘总结经验"],
+        resources: ["📚 项目管理工具"],
+        projects: ["✨ 完成可展示的项目作品"] }
+    ],
+    totalWeeks: 16
+  }
+};
+
+// 推荐方向数据（用于路径B）
+var ALL_DIRECTIONS = [
+  { name: "产品经理", reason: "你的沟通能力和逻辑思维适合协调团队、推动产品落地", excludeDislikes: ["写代码"], rhythmFit: ["团队协作", "混合模式"] },
+  { name: "前端开发", reason: "你的学习能力和逻辑思维适合构建用户界面与交互体验", excludeDislikes: ["做销售", "与人沟通谈判"], rhythmFit: ["独立深度工作"] },
+  { name: "数据分析师", reason: "你的逻辑思维和分析能力适合从数据中发现业务洞察", excludeDislikes: ["做销售", "与人沟通谈判"], rhythmFit: ["独立深度工作"] },
+  { name: "UI设计师", reason: "你的学习能力和审美意识适合创造美观易用的视觉体验", excludeDislikes: ["做销售", "与人沟通谈判"], rhythmFit: ["独立深度工作", "团队协作"] },
+  { name: "运营专员", reason: "你的沟通表达和创意能力适合推动用户增长与内容传播", excludeDislikes: ["写代码"], rhythmFit: ["团队协作", "对外沟通"] },
+  { name: "人力资源", reason: "你的沟通能力和人际洞察适合搭建团队与组织发展", excludeDislikes: ["写代码", "做数据分析"], rhythmFit: ["对外沟通", "团队协作"] }
+];
+
+// 技能迁移映射
+var TRANSFER_MAP = {
+  "python": { to: "数据处理/自动化脚本", level: "高", scenario: "可快速上手数据分析、爬虫、自动化工具开发" },
+  "java": { to: "后端开发/系统设计", level: "高", scenario: "可直接迁移到后端开发岗位" },
+  "javascript": { to: "前端开发/全栈", level: "高", scenario: "可快速上手前端开发" },
+  "js": { to: "前端开发/全栈", level: "高", scenario: "可快速上手前端开发" },
+  "html": { to: "网页开发/内容管理", level: "高", scenario: "可直接用于前端开发或运营内容制作" },
+  "css": { to: "网页设计/视觉表达", level: "中", scenario: "可辅助前端开发和UI设计" },
+  "sql": { to: "数据分析/数据库管理", level: "高", scenario: "可直接用于数据分析岗位" },
+  "excel": { to: "数据处理/报表分析", level: "中", scenario: "可用于运营数据、财务报表的基础分析" },
+  "沟通": { to: "用户调研/跨部门协作", level: "高", scenario: "在产品、运营、HR方向都能发挥沟通优势" },
+  "表达": { to: "用户调研/跨部门协作", level: "高", scenario: "在产品、运营、HR方向都能发挥沟通优势" },
+  "设计": { to: "原型设计/视觉表达", level: "中", scenario: "可辅助产品原型和运营物料制作" },
+  "写作": { to: "文案/PRD/文档撰写", level: "高", scenario: "在运营、产品文档、内容方向有直接优势" },
+  "文案": { to: "文案/内容运营", level: "高", scenario: "在运营、内容方向有直接优势" },
+  "英语": { to: "跨境电商/海外市场", level: "高", scenario: "可进入跨境电商、海外运营等方向" },
+  "日语": { to: "跨境电商/本地化", level: "高", scenario: "可进入跨境电商、翻译本地化方向" },
+  "ps": { to: "视觉设计/物料制作", level: "中", scenario: "可用于运营物料、UI设计辅助" },
+  "figma": { to: "UI设计/原型设计", level: "高", scenario: "可直接迁移到UI设计师方向" },
+  "数据分析": { to: "数据驱动决策", level: "高", scenario: "在产品、运营、财务方向都能发挥数据优势" },
+  "统计": { to: "数据分析/AB测试", level: "高", scenario: "可迁移到数据分析师、增长运营方向" },
+  "管理": { to: "项目管理/团队协作", level: "中", scenario: "可迁移到产品经理、项目管理方向" },
+  "编程": { to: "技术开发/自动化", level: "高", scenario: "可迁移到开发岗位或用技术提升效率" },
+  "c语言": { to: "系统开发/嵌入式", level: "高", scenario: "可迁移到底层开发、嵌入式方向" },
+  "c++": { to: "系统开发/游戏开发", level: "高", scenario: "可迁移到后端、游戏、嵌入式方向" },
+  "营销": { to: "市场运营/用户增长", level: "高", scenario: "可迁移到运营、市场方向" },
+  "数学": { to: "数据分析/算法", level: "高", scenario: "可迁移到数据分析、算法工程方向" }
+};
+
+// ================================================================
+// ==================== 全局状态 ====================
+// ================================================================
+var state = {
+  mode: null,
+  userInput: {
+    major: "",
+    targetRole: "",
+    existingSkills: "",
+    stage: "",
+    weeklyHours: 10,
+    preferredCity: "",
+    extraNote: "",
+    mode: "direct"
+  },
+  assessmentScores: {},
+  pathB: {
+    dislikes: [],
+    rhythm: ""
+  },
+  result: null,
+  completedTasks: {},
+  currentSessionIdx: null,  // 恢复会话时记录索引
+  saved: false              // 当前结果是否已保存
+};
+
+// ================================================================
+// ==================== 工具函数 ====================
+// ================================================================
+
+// 相对时间
+function timeAgo(timestamp) {
+  var diff = Date.now() - timestamp;
+  var mins = Math.floor(diff / 60000);
+  if (mins < 60) return mins <= 1 ? "刚刚" : mins + "分钟前";
+  var hours = Math.floor(mins / 60);
+  if (hours < 24) return hours + "小时前";
+  var days = Math.floor(hours / 24);
+  if (days < 30) return days + "天前";
+  var d = new Date(timestamp);
+  return (d.getMonth() + 1) + "月" + d.getDate() + "日";
+}
+
+// 获取岗位数据（支持模糊匹配）
+function getJobData(roleName) {
+  if (JOB_DATA[roleName]) return JOB_DATA[roleName];
+  for (var key in JOB_DATA) {
+    if (key === "通用") continue;
+    if (roleName.indexOf(key) >= 0 || key.indexOf(roleName) >= 0) return JOB_DATA[key];
+  }
+  return JOB_DATA["通用"];
+}
+
+// 计算完成率
+function getCompletionRate(session) {
+  if (!session.result || !session.result.phases) return 0;
+  var total = 0, done = 0;
+  session.result.phases.forEach(function(phase, pi) {
+    (phase.tasks || []).forEach(function(task, ti) {
+      total++;
+      if (session.completedTasks && session.completedTasks[pi + "-" + ti]) done++;
+    });
+  });
+  return total > 0 ? Math.round((done / total) * 100) : 0;
+}
+
+// 读取localStorage中的会话列表
+function loadSessions() {
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    var arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+// 保存会话列表到localStorage
+function saveSessions(sessions) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions));
+  } catch (e) {
+    console.error("保存失败", e);
+  }
+}
+
+// ================================================================
+// ==================== 视图切换 ====================
+// ================================================================
+function showView(viewId) {
+  var views = document.querySelectorAll(".view");
+  for (var i = 0; i < views.length; i++) {
+    views[i].classList.remove("active");
+  }
+  var target = document.getElementById(viewId);
+  if (target) {
+    target.classList.add("active");
+    window.scrollTo(0, 0);
+  }
+}
+
+// ================================================================
+// ==================== 流程1：模式选择 ====================
+// ================================================================
+function startPathA() {
+  state.mode = "direct";
+  state.userInput.mode = "direct";
+  // 清空表单
+  document.getElementById("pa-major").value = "";
+  document.getElementById("pa-role").value = "";
+  document.getElementById("pa-skills").value = "";
+  document.getElementById("pa-stage").value = "";
+  document.getElementById("pa-hours").value = 10;
+  document.getElementById("pa-hours-val").textContent = "10 小时";
+  document.getElementById("pa-city").value = "";
+  document.getElementById("pa-note").value = "";
+  showView("view-path-a-form");
+}
+
+function startPathB() {
+  state.mode = "explore";
+  state.userInput.mode = "explore";
+  state.pathB.dislikes = [];
+  state.pathB.rhythm = "";
+  // 清空Step1表单
+  document.getElementById("pb-major").value = "";
+  document.getElementById("pb-skills").value = "";
+  // 重置chips
+  var chips = document.querySelectorAll("#pb-dislikes .chip");
+  chips.forEach(function(c) { c.classList.remove("selected"); });
+  var rhythmChips = document.querySelectorAll("#pb-rhythm .chip");
+  rhythmChips.forEach(function(c) { c.classList.remove("selected-single"); });
+  showView("view-path-b-step1");
+}
+
+// ================================================================
+// ==================== 流程2：路径A - 表单提交 ====================
+// ================================================================
+function submitPathA() {
+  var major = document.getElementById("pa-major").value.trim();
+  var role = document.getElementById("pa-role").value.trim();
+  var skills = document.getElementById("pa-skills").value.trim();
+  var stage = document.getElementById("pa-stage").value;
+  var hours = parseInt(document.getElementById("pa-hours").value);
+  var city = document.getElementById("pa-city").value.trim();
+  var note = document.getElementById("pa-note").value.trim();
+
+  if (!major) { alert("请填写你的专业"); return; }
+  if (!role) { alert("请填写目标岗位"); return; }
+
+  state.userInput.major = major;
+  state.userInput.targetRole = role;
+  state.userInput.existingSkills = skills;
+  state.userInput.stage = stage;
+  state.userInput.weeklyHours = hours;
+  state.userInput.preferredCity = city;
+  state.userInput.extraNote = note;
+  state.userInput.mode = "direct";
+
+  startAssessment();
+}
+
+// ================================================================
+// ==================== 流程3：路径B - 探索方向 ====================
+// ============================================================
+function toggleChip(el) {
+  el.classList.toggle("selected");
+}
+
+function selectSingleChip(el, containerId) {
+  var siblings = document.querySelectorAll("#" + containerId + " .chip");
+  siblings.forEach(function(s) { s.classList.remove("selected-single"); });
+  el.classList.add("selected-single");
+}
+
+function submitPathB1() {
+  var major = document.getElementById("pb-major").value.trim();
+  var skills = document.getElementById("pb-skills").value.trim();
+  if (!major) { alert("请填写你的专业"); return; }
+  state.userInput.major = major;
+  state.userInput.existingSkills = skills;
+  showView("view-path-b-step2");
+}
+
+function submitPathB2() {
+  var selected = document.querySelectorAll("#pb-dislikes .chip.selected");
+  state.pathB.dislikes = [];
+  selected.forEach(function(s) {
+    state.pathB.dislikes.push(s.getAttribute("data-val"));
+  });
+  showView("view-path-b-step3");
+}
+
+function submitPathB3() {
+  var selected = document.querySelector("#pb-rhythm .chip.selected-single");
+  if (!selected) { alert("请选择一个偏好节奏"); return; }
+  state.pathB.rhythm = selected.getAttribute("data-val");
+  renderPathBResult();
+  showView("view-path-b-result");
+}
+
+// 推荐方向计算
+function getRecommendations() {
+  var skills = state.userInput.existingSkills.toLowerCase();
+  var dislikes = state.pathB.dislikes;
+  var rhythm = state.pathB.rhythm;
+
+  var scored = ALL_DIRECTIONS.map(function(d) {
+    var score = 50;
+    // 排除不喜欢项
+    d.excludeDislikes.forEach(function(dis) {
+      if (dislikes.indexOf(dis) >= 0) score -= 25;
+    });
+    // 节奏匹配
+    if (d.rhythmFit.indexOf(rhythm) >= 0) score += 20;
+    // 技能匹配
+    var skillMatch = false;
+    if (d.name === "前端开发" && (skills.indexOf("javascript") >= 0 || skills.indexOf("html") >= 0 || skills.indexOf("css") >= 0 || skills.indexOf("编程") >= 0)) skillMatch = true;
+    if (d.name === "数据分析师" && (skills.indexOf("python") >= 0 || skills.indexOf("excel") >= 0 || skills.indexOf("sql") >= 0 || skills.indexOf("数据分析") >= 0 || skills.indexOf("数学") >= 0)) skillMatch = true;
+    if (d.name === "产品经理" && (skills.indexOf("沟通") >= 0 || skills.indexOf("分析") >= 0 || skills.indexOf("管理") >= 0)) skillMatch = true;
+    if (d.name === "UI设计师" && (skills.indexOf("设计") >= 0 || skills.indexOf("ps") >= 0 || skills.indexOf("figma") >= 0)) skillMatch = true;
+    if (d.name === "运营专员" && (skills.indexOf("写作") >= 0 || skills.indexOf("文案") >= 0 || skills.indexOf("沟通") >= 0 || skills.indexOf("营销") >= 0)) skillMatch = true;
+    if (d.name === "人力资源" && (skills.indexOf("沟通") >= 0 || skills.indexOf("管理") >= 0 || skills.indexOf("表达") >= 0)) skillMatch = true;
+    if (skillMatch) score += 15;
+
+    score = Math.min(95, Math.max(40, score));
+    return { name: d.name, reason: d.reason, score: score };
+  });
+
+  scored.sort(function(a, b) { return b.score - a.score; });
+  return scored.slice(0, 3);
+}
+
+// 渲染推荐方向
+function renderPathBResult() {
+  var recs = getRecommendations();
+  var html = "";
+  recs.forEach(function(r, i) {
+    var matchClass = r.score >= 80 ? "match-high" : (r.score >= 60 ? "match-mid" : "match-low");
+    var matchLabel = r.score >= 80 ? "高匹配" : (r.score >= 60 ? "中匹配" : "低匹配");
+    html += '<div class="rec-card fade-in-up" style="animation-delay:' + (i * 50) + 'ms" onclick="selectDirection(\'' + r.name + '\')">';
+    html += '<div class="rec-card-head">';
+    html += '<span class="rec-card-name">' + r.name + '</span>';
+    html += '<span class="match-tag ' + matchClass + '">' + matchLabel + ' ' + r.score + '%</span>';
+    html += '</div>';
+    html += '<p class="rec-card-reason">' + r.reason + '</p>';
+    html += '</div>';
+  });
+  document.getElementById("pb-result-list").innerHTML = html;
+}
+
+// 选择方向后跳转自评
+function selectDirection(role) {
+  state.userInput.targetRole = role;
+  state.userInput.mode = "explore";
+  startAssessment();
+}
+
+// ================================================================
+// ==================== 流程4：能力自评 ====================
+// ============================================================
+function startAssessment() {
+  // 初始化评分（默认3分）
+  state.assessmentScores = {};
+  DIMENSIONS.forEach(function(d) { state.assessmentScores[d] = 3; });
+  renderAssessment();
+  showView("view-assessment");
+}
+
+function renderAssessment() {
+  var html = "";
+  DIMENSIONS.forEach(function(dim, i) {
+    var ref = ASSESSMENT_REF[dim];
+    html += '<div class="assess-item fade-in-up" style="animation-delay:' + (i * 50) + 'ms">';
+    html += '<div class="assess-item-head">';
+    html += '<span class="assess-item-name">' + dim + '</span>';
+    html += '<span class="assess-item-score" id="score-' + i + '">3</span>';
+    html += '</div>';
+    html += '<input type="range" min="1" max="5" value="3" oninput="onAssessChange(' + i + ',\'' + dim + '\',this.value)">';
+    html += '<div class="assess-ref" id="ref-' + i + '">';
+    html += '<span>低:</span> ' + ref.low + '<br>';
+    html += '<span>中:</span> ' + ref.mid + '<br>';
+    html += '<span>高:</span> ' + ref.high;
+    html += '</div>';
+    html += '</div>';
+  });
+  document.getElementById("assess-list").innerHTML = html;
+  updateAssessProgress();
+}
+
+function onAssessChange(idx, dim, val) {
+  state.assessmentScores[dim] = parseInt(val);
+  document.getElementById("score-" + idx).textContent = val;
+  updateAssessProgress();
+}
+
+function updateAssessProgress() {
+  var filled = 0;
+  DIMENSIONS.forEach(function(d) {
+    if (state.assessmentScores[d] && state.assessmentScores[d] > 0) filled++;
+  });
+  var pct = Math.round((filled / DIMENSIONS.length) * 100);
+  document.getElementById("assess-progress").style.width = pct + "%";
+}
+
+function goBackFromAssessment() {
+  if (state.mode === "explore") {
+    showView("view-path-b-result");
+  } else {
+    showView("view-path-a-form");
+  }
+}
+
+function submitAssessment() {
+  // 校验所有维度都有分
+  for (var i = 0; i < DIMENSIONS.length; i++) {
+    if (!state.assessmentScores[DIMENSIONS[i]]) {
+      alert("请完成所有维度的自评");
+      return;
+    }
+  }
+  startLoading();
+}
+
+// ================================================================
+// ==================== 流程5：加载页 ====================
+// ============================================================
+function startLoading() {
+  showView("view-loading");
+  var stepEl = document.getElementById("loading-text");
+  var i = 0;
+  stepEl.textContent = LOADING_STEPS[0];
+  var interval = setInterval(function() {
+    i++;
+    if (i < LOADING_STEPS.length) {
+      stepEl.textContent = LOADING_STEPS[i];
+    } else {
+      clearInterval(interval);
+      // 计算结果
+      state.result = computeResult();
+      state.completedTasks = {};
+      state.saved = false;
+      renderResult();
+      showView("view-result");
+    }
+  }, 600);
+}
+
+// ================================================================
+// ==================== 结果计算 ====================
+// ============================================================
+function computeResult() {
+  var role = state.userInput.targetRole;
+  var jobData = getJobData(role);
+
+  // 计算每个技能的当前水平和差距
+  var gaps = jobData.skills.map(function(skill) {
+    var current = state.assessmentScores[skill.source] || 2;
+    var target = skill.target;
+    var gap = Math.max(0, target - current);
+    return {
+      name: skill.name,
+      category: skill.category,
+      current: current,
+      target: target,
+      gap: gap,
+      desc: skill.gap
+    };
+  });
+
+  // 技能迁移分析
+  var skillTransfer = analyzeSkillTransfer();
+
+  return {
+    jobName: role,
+    gaps: gaps,
+    phases: jobData.phases,
+    totalWeeks: jobData.totalWeeks || 16,
+    skillTransfer: skillTransfer.transfers,
+    hiddenAdvantage: skillTransfer.advantage
+  };
+}
+
+// 技能迁移分析
+function analyzeSkillTransfer() {
+  var skillsInput = state.userInput.existingSkills;
+  var skills = skillsInput.split(/[,，、\s]+/).filter(function(s) { return s.trim(); });
+  var major = state.userInput.major;
+
+  var transfers = [];
+  var usedKeys = {};
+
+  skills.forEach(function(s) {
+    var sLower = s.toLowerCase().trim();
+    if (!sLower || usedKeys[sLower]) return;
+    // 精确匹配
+    for (var key in TRANSFER_MAP) {
+      if (sLower === key || sLower.indexOf(key) >= 0 || key.indexOf(sLower) >= 0) {
+        var t = TRANSFER_MAP[key];
+        if (!usedKeys[key]) {
+          transfers.push({ name: s, to: t.to, level: t.level, scenario: t.scenario });
+          usedKeys[key] = true;
+        }
+        return;
+      }
+    }
+  });
+
+  // 如果匹配太少，补充通用迁移
+  if (transfers.length < 2) {
+    if (skills.length > 0) {
+      transfers.push({
+        name: skills[0],
+        to: "跨领域学习能力",
+        level: "中",
+        scenario: "你已掌握的技能证明你具备学习能力，可以迁移到新领域快速上手"
+      });
+    }
+  }
+
+  // 限制最多3个
+  transfers = transfers.slice(0, 3);
+
+  // 隐藏优势
+  var advantage = generateHiddenAdvantage(major, skills);
+
+  return { transfers: transfers, advantage: advantage };
+}
+
+function generateHiddenAdvantage(major, skills) {
+  var m = major.toLowerCase();
+  if (m.indexOf("计算机") >= 0 || m.indexOf("软件") >= 0 || m.indexOf("信息") >= 0) {
+    return "你的技术背景让你更容易理解开发团队的工作方式，在跨部门协作和技术类岗位中有天然优势。这是很多非技术背景的人难以企及的。";
+  }
+  if (m.indexOf("英语") >= 0 || m.indexOf("外语") >= 0 || m.indexOf("语言") >= 0) {
+    return "你的语言能力是跨境电商、海外运营、翻译本地化方向的独特优势。在全球化趋势下，双语能力是职场中的稀缺资源。";
+  }
+  if (m.indexOf("数学") >= 0 || m.indexOf("统计") >= 0) {
+    return "你的数理基础让你在数据分析、算法、金融等方向拥有极高的天花板。这是很多岗位梦寐以求的底层能力。";
+  }
+  if (m.indexOf("设计") >= 0 || m.indexOf("艺术") >= 0) {
+    return "你的审美能力和创意思维是产品、UI设计、内容运营方向的独特优势。在重视用户体验的时代，这是极具价值的能力。";
+  }
+  if (m.indexOf("心理") >= 0) {
+    return "你的心理学背景让你更懂用户和团队，在产品、HR、用户研究方向拥有独特的人文洞察力。";
+  }
+  if (m.indexOf("管理") >= 0 || m.indexOf("经济") >= 0 || m.indexOf("工商") >= 0) {
+    return "你的管理/商业思维让你在产品、运营、项目管理方向有系统性优势，能够更快理解业务全貌。";
+  }
+  if (m.indexOf("机械") >= 0 || m.indexOf("电子") >= 0 || m.indexOf("工程") >= 0) {
+    return "你的工程思维和系统性解决问题能力，在技术类、项目管理类岗位中是独特的竞争优势。";
+  }
+  // 通用
+  if (skills.length >= 3) {
+    return "你掌握的多元技能组合（" + skills.slice(0, 3).join("、") + "）让你拥有跨领域的视角，能在团队中扮演连接不同领域的桥梁角色。这种跨界能力在当下职场中越来越被重视。";
+  }
+  return "你的跨学科背景让你拥有独特的视角，能在团队中扮演连接不同领域的桥梁角色。保持好奇心和学习热情，你的复合优势会逐渐显现。";
+}
+
+// ================================================================
+// ==================== 流程6：结果页渲染 ====================
+// ============================================================
+function renderResult() {
+  var r = state.result;
+  var html = "";
+
+  // ---- 区块1：能力雷达图 ----
+  html += '<div class="result-section fade-in-up">';
+  html += '<div class="radar-wrap">';
+  html += '<div class="radar-legend"><span class="radar-legend-dot"></span>当前水平</div>';
+  html += '</div>';
+  html += renderRadar(state.assessmentScores);
+  html += '</div>';
+
+  // ---- 区块2：能力差距清单 ----
+  html += '<div class="result-section fade-in-up" style="animation-delay:50ms">';
+  html += '<h2>能力差距分析</h2>';
+  r.gaps.forEach(function(g) {
+    var catLabel = g.category === "core" ? "核心" : (g.category === "aux" ? "辅助" : "加分");
+    var catClass = g.category === "core" ? "cat-core" : (g.category === "aux" ? "cat-aux" : "cat-bonus");
+    var pct = Math.round((g.current / g.target) * 100);
+    html += '<div class="gap-item">';
+    html += '<div class="gap-head">';
+    html += '<span class="gap-name">' + g.name + '</span>';
+    html += '<span class="gap-cat ' + catClass + '">' + catLabel + '</span>';
+    html += '</div>';
+    html += '<div class="gap-levels">';
+    html += '当前 <strong>L' + g.current + '</strong> → 目标 <strong>L' + g.target + '</strong>';
+    if (g.gap > 0) {
+      html += '，差距 <span class="gap-num">+' + g.gap + '</span>';
+    } else {
+      html += '，<span style="color:#0d9488;font-weight:600">已达标 ✓</span>';
+    }
+    html += '</div>';
+    html += '<div class="gap-bar"><div class="gap-bar-fill" style="width:' + Math.min(100, pct) + '%"></div></div>';
+    html += '<div class="gap-desc">' + g.desc + '</div>';
+    html += '</div>';
+  });
+  html += '</div>';
+
+  // ---- 区块3：学习路线 ----
+  html += '<div class="result-section fade-in-up" style="animation-delay:100ms">';
+  html += '<h2>学习路线（共 ' + r.totalWeeks + ' 周）</h2>';
+  html += '<div class="roadmap-timeline">';
+  r.phases.forEach(function(phase, pi) {
+    html += '<div class="phase-item">';
+    html += '<div class="phase-dot"></div>';
+    html += '<div class="phase-card">';
+    html += '<div class="phase-head">';
+    html += '<span class="phase-name">' + phase.phase + '</span>';
+    html += '<span class="phase-duration">' + phase.duration + '</span>';
+    html += '</div>';
+    html += '<div class="phase-goal">' + phase.goal + '</div>';
+    html += '<div class="task-list">';
+    phase.tasks.forEach(function(task, ti) {
+      var key = pi + "-" + ti;
+      var checked = state.completedTasks[key] ? "checked" : "";
+      var doneClass = state.completedTasks[key] ? "done" : "";
+      html += '<div class="task-item ' + doneClass + '">';
+      html += '<input type="checkbox" id="task-' + pi + '-' + ti + '" ' + checked + ' onclick="toggleTask(' + pi + ',' + ti + ')">';
+      html += '<label for="task-' + pi + '-' + ti + '">' + task + '</label>';
+      html += '</div>';
+    });
+    html += '</div>';
+    if (phase.resources && phase.resources.length) {
+      html += '<div class="phase-resources">';
+      phase.resources.forEach(function(res) { html += '<span>' + res + '</span>'; });
+      html += '</div>';
+    }
+    if (phase.projects && phase.projects.length) {
+      html += '<div class="phase-projects">';
+      phase.projects.forEach(function(proj) { html += '<span>' + proj + '</span>'; });
+      html += '</div>';
+    }
+    html += '</div>'; // phase-card
+    html += '</div>'; // phase-item
+  });
+  html += '</div>'; // timeline
+  html += '</div>'; // section
+
+  // ---- 区块4：技能迁移分析 ----
+  html += '<div class="result-section fade-in-up" style="animation-delay:150ms">';
+  html += '<h2>技能迁移分析</h2>';
+  html += '<div class="sub-section-title">可迁移技能</div>';
+  if (r.skillTransfer && r.skillTransfer.length > 0) {
+    r.skillTransfer.forEach(function(t) {
+      var levelClass = t.level === "高" ? "transfer-high" : "transfer-mid";
+      html += '<div class="transfer-item">';
+      html += '<div class="transfer-head">';
+      html += '<span class="transfer-name">' + t.name + ' → ' + t.to + '</span>';
+      html += '<span class="transfer-level ' + levelClass + '">迁移度：' + t.level + '</span>';
+      html += '</div>';
+      html += '<div class="transfer-scenario">' + t.scenario + '</div>';
+      html += '</div>';
+    });
+  } else {
+    html += '<p style="font-size:13px;color:var(--muted)">填写已有技能后可查看迁移分析</p>';
+  }
+  html += '<div class="sub-section-title">隐藏优势</div>';
+  html += '<div class="hidden-advantage">' + r.hiddenAdvantage + '</div>';
+  html += '</div>';
+
+  // ---- 底部操作区 ----
+  if (state.saved) {
+    html += '<div class="saved-tag fade-in-up">✅ 已保存</div>';
+  } else {
+    html += '<div class="btn-row fade-in-up">';
+    html += '<button class="btn-secondary" onclick="restartExplore()">重新探索</button>';
+    html += '<button class="btn-primary" onclick="saveCurrentSession()">保存到我的地图</button>';
+    html += '</div>';
+  }
+
+  document.getElementById("result-content").innerHTML = html;
+}
+
+// ---- SVG 手绘雷达图 ----
+function renderRadar(scores) {
+  var cx = 140, cy = 140, maxR = 95;
+  var n = DIMENSIONS.length; // 5
+  // 计算每个维度的角度（从顶部开始顺时针）
+  var angles = [];
+  for (var i = 0; i < n; i++) {
+    angles.push((-90 + i * (360 / n)) * Math.PI / 180);
+  }
+
+  var svg = '<svg viewBox="0 0 280 260" width="100%" height="260" xmlns="http://www.w3.org/2000/svg" style="display:block">';
+
+  // 同心网格层（1-5层）
+  for (var layer = 5; layer >= 1; layer--) {
+    var r = (layer / 5) * maxR;
+    var pts = [];
+    for (var j = 0; j < n; j++) {
+      pts.push((cx + r * Math.cos(angles[j])).toFixed(1) + "," + (cy + r * Math.sin(angles[j])).toFixed(1));
+    }
+    svg += '<polygon points="' + pts.join(" ") + '" fill="' + (layer === 5 ? "rgba(240,244,250,0.3)" : "none") + '" stroke="#e2e8f0" stroke-width="1"/>';
+  }
+
+  // 轴线
+  for (var k = 0; k < n; k++) {
+    svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + maxR * Math.cos(angles[k])).toFixed(1) + '" y2="' + (cy + maxR * Math.sin(angles[k])).toFixed(1) + '" stroke="#e2e8f0" stroke-width="1"/>';
+  }
+
+  // 数据多边形
+  var dataPts = [];
+  for (var d = 0; d < n; d++) {
+    var score = scores[DIMENSIONS[d]] || 0;
+    var dr = (score / 5) * maxR;
+    dataPts.push((cx + dr * Math.cos(angles[d])).toFixed(1) + "," + (cy + dr * Math.sin(angles[d])).toFixed(1));
+  }
+  // 填充
+  svg += '<polygon points="' + dataPts.join(" ") + '" fill="rgba(99,102,241,0.2)" stroke="#6366f1" stroke-width="2" stroke-linejoin="round"/>';
+  // 数据点
+  for (var p = 0; p < n; p++) {
+    var coords = dataPts[p].split(",");
+    svg += '<circle cx="' + coords[0] + '" cy="' + coords[1] + '" r="3.5" fill="#6366f1"/>';
+  }
+
+  // 标签
+  for (var l = 0; l < n; l++) {
+    var labelR = maxR + 18;
+    var lx = cx + labelR * Math.cos(angles[l]);
+    var ly = cy + labelR * Math.sin(angles[l]);
+    svg += '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="middle" dominant-baseline="middle" font-size="11" fill="#64748b" font-family="-apple-system, sans-serif">' + DIMENSIONS[l] + '</text>';
+    // 分数
+    var scoreVal = scores[DIMENSIONS[l]] || 0;
+    svg += '<text x="' + lx.toFixed(1) + '" y="' + (ly + 13).toFixed(1) + '" text-anchor="middle" dominant-baseline="middle" font-size="10" fill="#6366f1" font-weight="600" font-family="-apple-system, sans-serif">' + scoreVal + '分</text>';
+  }
+
+  svg += '</svg>';
+  return svg;
+}
+
+// ---- 任务勾选 ----
+function toggleTask(pi, ti) {
+  var key = pi + "-" + ti;
+  if (state.completedTasks[key]) {
+    delete state.completedTasks[key];
+  } else {
+    state.completedTasks[key] = true;
+  }
+  // 更新UI
+  var item = document.querySelector("#task-" + pi + "-" + ti).closest(".task-item");
+  if (item) {
+    if (state.completedTasks[key]) {
+      item.classList.add("done");
+    } else {
+      item.classList.remove("done");
+    }
+  }
+  // 如果当前会话已保存，更新localStorage
+  if (state.currentSessionIdx !== null) {
+    var sessions = loadSessions();
+    if (sessions[state.currentSessionIdx]) {
+      sessions[state.currentSessionIdx].completedTasks = state.completedTasks;
+      saveSessions(sessions);
+    }
+  }
+}
+
+// ================================================================
+// ==================== 保存与恢复 ====================
+// ============================================================
+function saveCurrentSession() {
+  var session = {
+    timestamp: Date.now(),
+    userInput: state.userInput,
+    assessmentScores: state.assessmentScores,
+    result: {
+      jobName: state.result.jobName,
+      gaps: state.result.gaps,
+      phases: state.result.phases,
+      totalWeeks: state.result.totalWeeks,
+      skillTransfer: state.result.skillTransfer,
+      hiddenAdvantage: state.result.hiddenAdvantage
+    },
+    completedTasks: state.completedTasks
+  };
+
+  var sessions = loadSessions();
+  // 如果当前正在恢复一个已保存的会话，更新它
+  if (state.currentSessionIdx !== null && sessions[state.currentSessionIdx]) {
+    sessions[state.currentSessionIdx] = session;
+  } else {
+    // 新增
+    sessions.unshift(session);
+    // 最多保留5条
+    if (sessions.length > MAX_SESSIONS) {
+      sessions = sessions.slice(0, MAX_SESSIONS);
+    }
+  }
+  saveSessions(sessions);
+  state.saved = true;
+  // 重新渲染底部
+  renderResult();
+  // 刷新首页我的地图列表
+  renderMyMaps();
+}
+
+function restartExplore() {
+  state.result = null;
+  state.completedTasks = {};
+  state.currentSessionIdx = null;
+  state.saved = false;
+  showView("view-mode-select");
+  renderMyMaps();
+}
+
+// 恢复会话
+function restoreSession(idx) {
+  var sessions = loadSessions();
+  var session = sessions[idx];
+  if (!session) return;
+
+  state.userInput = session.userInput;
+  state.assessmentScores = session.assessmentScores;
+  state.result = {
+    jobName: session.result.jobName,
+    gaps: session.result.gaps,
+    phases: session.result.phases,
+    totalWeeks: session.result.totalWeeks,
+    skillTransfer: session.result.skillTransfer,
+    hiddenAdvantage: session.result.hiddenAdvantage
+  };
+  state.completedTasks = session.completedTasks || {};
+  state.currentSessionIdx = idx;
+  state.saved = true;
+  renderResult();
+  showView("view-result");
+}
+
+// 删除会话
+function deleteSession(idx, ev) {
+  ev.stopPropagation();
+  var sessions = loadSessions();
+  sessions.splice(idx, 1);
+  saveSessions(sessions);
+  renderMyMaps();
+}
+
+// ================================================================
+// ==================== 我的地图（首页列表） ====================
+// ============================================================
+function toggleMyMaps() {
+  var list = document.getElementById("my-maps-list");
+  var arrow = document.getElementById("maps-arrow");
+  if (list.classList.contains("open")) {
+    list.classList.remove("open");
+    arrow.classList.remove("open");
+  } else {
+    list.classList.add("open");
+    arrow.classList.add("open");
+    renderMyMaps();
+  }
+}
+
+function renderMyMaps() {
+  var sessions = loadSessions();
+  var countEl = document.getElementById("maps-count");
+  var listEl = document.getElementById("my-maps-list");
+
+  if (sessions.length === 0) {
+    countEl.textContent = "";
+    listEl.innerHTML = '<div class="empty-maps">还没有保存的地图，完成分析后即可保存</div>';
+    return;
+  }
+
+  countEl.textContent = "（" + sessions.length + "）";
+  var html = "";
+  sessions.forEach(function(s, i) {
+    var role = s.userInput.targetRole || "未知岗位";
+    var major = s.userInput.major || "";
+    var rate = getCompletionRate(s);
+    html += '<div class="session-card" onclick="restoreSession(' + i + ')">';
+    html += '<div class="session-info">';
+    html += '<div class="session-role">' + role + '</div>';
+    if (major) html += '<div class="session-meta">' + major + ' · ' + timeAgo(s.timestamp) + '</div>';
+    else html += '<div class="session-meta">' + timeAgo(s.timestamp) + '</div>';
+    html += '<div class="session-rate">完成率 ' + rate + '%</div>';
+    html += '</div>';
+    html += '<button class="session-delete" onclick="deleteSession(' + i + ',event)">×</button>';
+    html += '</div>';
+  });
+  listEl.innerHTML = html;
+}
+
+// ================================================================
+// ==================== 初始化 ====================
+// ============================================================
+// 页面加载时渲染我的地图（不展开）
+renderMyMaps();
+</script>
+
+</body>
+</html>
