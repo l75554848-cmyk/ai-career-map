@@ -1,6 +1,6 @@
 ﻿// 阶段一：岗位匹配 LLM 接口
 import { callDeepSeek, callWithFallback } from "../deepseek";
-import { PHASE1_SYSTEM_PROMPT } from "../../data/prompts/phase1-job-match";
+import { PHASE1_SYSTEM_PROMPT, JOB_INFO_QUERY_PROMPT } from "../../data/prompts/phase1-job-match";
 import { matchDirection } from "../ruleEngine";
 
 export interface JobMatchInput {
@@ -75,3 +75,36 @@ export async function matchJobsWithFallback(
     }
   );
 }
+
+// ============ 岗位信息查询（direct 模式专用）============
+// 用户直接输入目标岗位时，先用 AI 获取该岗位的 dailyWork / coreSkills / matchReason
+// 这样 Phase 2 路线生成能拿到完整岗位上下文，结果页也能展示岗位卡片
+
+export interface JobInfoResult {
+  jobName: string;
+  matchReason: string;
+  dailyWork: string;
+  coreSkills: string[];
+  category?: string;
+}
+
+export async function getJobInfoByLLM(jobName: string): Promise<JobInfoResult> {
+  const result = await callDeepSeek(
+    JOB_INFO_QUERY_PROMPT,
+    `请分析以下岗位的详细信息：
+
+【岗位名称】${jobName}`,
+    {
+      cacheKey: `jobinfo_${jobName}`,
+      timeoutMs: 20000,
+    }
+  );
+
+  return {
+    jobName: result.jobName || jobName,
+    matchReason: result.matchReason || "",
+    dailyWork: result.dailyWork || "",
+    coreSkills: result.coreSkills || [],
+    category: result.category,
+  };
+}  
