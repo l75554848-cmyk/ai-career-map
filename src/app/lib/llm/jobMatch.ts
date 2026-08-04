@@ -91,9 +91,7 @@ export interface JobInfoResult {
 export async function getJobInfoByLLM(jobName: string): Promise<JobInfoResult> {
   const result = await callDeepSeek(
     JOB_INFO_QUERY_PROMPT,
-    `请分析以下岗位的详细信息：
-
-【岗位名称】${jobName}`,
+    `请分析以下岗位的详细信息：\n\n【岗位名称】${jobName}`,
     {
       cacheKey: `jobinfo_${jobName}`,
       timeoutMs: 20000,
@@ -107,4 +105,4 @@ export async function getJobInfoByLLM(jobName: string): Promise<JobInfoResult> {
     coreSkills: result.coreSkills || [],
     category: result.category,
   };
-}  
+}

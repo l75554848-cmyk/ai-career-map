@@ -35,7 +35,7 @@ import {
   generatePersonalizedRoadmap,
   analyzeSkillTransfer,
 } from "./lib/ruleEngine";
-import { matchJobsWithFallback } from "./lib/llm/jobMatch";
+import { matchJobsWithFallback, getJobInfoByLLM } from "./lib/llm/jobMatch";
 import { generateRoadmapWithFallback } from "./lib/llm/roadmapGenerate";
 import { reviewReadinessByLLM } from "./lib/llm/readinessReview";
 import {
@@ -100,6 +100,7 @@ const ASSESSMENT_REF: Record<string, { low: string; mid: string; high: string }>
 
 // Loading 步骤文案
 const LOADING_STEPS = [
+  "正在分析岗位信息...",
   "正在加载岗位模板...",
   "正在计算你的能力差距...",
   "正在匹配可迁移技能...",
@@ -739,9 +740,24 @@ export default function Home() {
 
     async function generate() {
       try {
-        // 1. 优先用 LLM 生成路线图（传入岗位的 coreSkills）
-        const llmCoreSkills = selectedJobInfo?.coreSkills || [];
-        const llmDailyWork = selectedJobInfo?.dailyWork || "";
+        // 0. Phase 1：获取岗位信息（direct 模式下 selectedJobInfo 为 null，需先调 AI）
+        let effectiveJobInfo = selectedJobInfo;
+        if (!effectiveJobInfo && targetRole.trim()) {
+          console.log("[Phase1] direct 模式，调用 AI 获取岗位信息:", targetRole);
+          try {
+            effectiveJobInfo = await getJobInfoByLLM(targetRole.trim());
+            setSelectedJobInfo(effectiveJobInfo);
+            console.log("[Phase1] AI 岗位信息:", JSON.stringify(effectiveJobInfo));
+          } catch (err) {
+            console.warn("[Phase1] AI 岗位信息获取失败，继续用本地兜底:", (err as Error).message);
+          }
+        }
+
+        if (cancelled) return;
+
+        // 1. Phase 2：用 LLM 生成路线图（传入岗位的 coreSkills / dailyWork）
+        const llmCoreSkills = effectiveJobInfo?.coreSkills || [];
+        const llmDailyWork = effectiveJobInfo?.dailyWork || "";
 
         const { data: llmData, source } = await generateRoadmapWithFallback(
           {
@@ -907,7 +923,7 @@ export default function Home() {
         setCurrentLevels(initialLevels);
 
         // 7. 保存到 localStorage
-        console.log("[SaveSession] selectedJobInfo:", JSON.stringify(selectedJobInfo));
+        console.log("[SaveSession] effectiveJobInfo:", JSON.stringify(effectiveJobInfo));
         saveSession({
           userInput: {
             major: major || exploreMajor,
@@ -920,7 +936,7 @@ export default function Home() {
             mode,
             dislikes,
             rhythm,
-            jobInfo: selectedJobInfo || undefined,
+            jobInfo: effectiveJobInfo || undefined,
           },
           assessmentScores,
           result,
@@ -1750,6 +1766,14 @@ export default function Home() {
     return (
       <div ref={resultRef} className="min-h-screen pb-16 px-3 sm:pb-20 sm:px-4 pt-4 sm:pt-8">
         <div className="max-w-[900px] mx-auto">
+          {/* 返回主页按钮 */}
+          <button
+            onClick={() => { setStep("mode-select"); }}
+            className="flex items-center gap-1 text-sm text-muted hover:text-accent transition-colors mb-3"
+          >
+            <span className="text-base">←</span> 返回主页
+          </button>
+
           {/* 示例 banner */}
           {isExample && (
             <div className="bg-accent3/10 border border-accent3/20 rounded-lg px-4 py-3 mb-4 text-center">
@@ -1842,7 +1866,61 @@ export default function Home() {
               />
             </div>
 
-          {/* 组件二：缺口清单 */}
+          {/* 组件二：技能迁移分析 */}
+          <div className="bg-bg2 border border-rule rounded-lg p-4 sm:p-6 mb-4 sm:mb-6 fade-in-up" style={{ animationDelay: "250ms" }}>
+            <h3 className="text-sm font-semibold text-ink mb-4">技能迁移分析</h3>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {/* 可迁移能力 */}
+              <div className="border-2 border-green-400/40 rounded-lg p-3 bg-green-50/30">
+                <div className="text-xs font-bold text-green-700 mb-2">可迁移能力</div>
+                {result.skillTransfer.transferable.length > 0 ? (
+                  <div className="space-y-2">
+                    {result.skillTransfer.transferable.map((t, i) => (
+                      <div key={i}>
+                        <div className="flex items-center gap-1 mb-0.5">
+                          <span className="text-sm font-semibold text-ink">{t.skill}</span>
+                          <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
+                            t.degree === "高" ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-700"
+                          }`}>{t.degree}迁移</span>
+                        </div>
+                        <p className="text-xs text-muted leading-relaxed">{t.scenario}</p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-muted">暂无高迁移度技能</p>
+                )}
+              </div>
+
+              {/* 需补强能力 */}
+              <div className="border-2 border-red-400/40 rounded-lg p-3 bg-red-50/30">
+                <div className="text-xs font-bold text-red-700 mb-2">需补强能力</div>
+                {result.skillTransfer.needStrengthen.length > 0 ? (
+                  <div className="space-y-2">
+                    {result.skillTransfer.needStrengthen.map((n, i) => (
+                      <div key={i} className="flex items-center justify-between">
+                        <span className="text-sm text-ink">{n.name}</span>
+                        <span className={`text-xs px-1.5 py-0.5 rounded-full font-bold ${
+                          n.priority === "high" ? "bg-red-100 text-red-700" : "bg-yellow-100 text-yellow-700"
+                        }`}>差距 {n.gap}</span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-muted">差距较小，继续保持</p>
+                )}
+              </div>
+
+              {/* 隐藏优势 */}
+              <div className="border-2 border-yellow-400/40 rounded-lg p-3 bg-yellow-50/30">
+                <div className="text-xs font-bold text-yellow-700 mb-2">隐藏优势</div>
+                <p className="text-sm text-ink leading-relaxed">{result.skillTransfer.hiddenAdvantage}</p>
+              </div>
+            </div>
+          </div>
+
+          {/* 组件三：缺口清单 */}
           <div className="bg-bg2 border border-rule rounded-lg p-3 sm:p-4 mb-4 sm:mb-6 fade-in-up" style={{ animationDelay: "300ms" }}>
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-sm font-semibold text-ink">缺口清单</h3>
@@ -2267,60 +2345,6 @@ export default function Home() {
                   </div>
                 );
               })}
-            </div>
-          </div>
-
-          {/* 组件四：技能迁移分析 */}
-          <div className="bg-bg2 border border-rule rounded-lg p-4 sm:p-6 mb-4 sm:mb-6 fade-in-up" style={{ animationDelay: "500ms" }}>
-            <h3 className="text-sm font-semibold text-ink mb-4">技能迁移分析</h3>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {/* 可迁移能力 */}
-              <div className="border-2 border-green-400/40 rounded-lg p-3 bg-green-50/30">
-                <div className="text-xs font-bold text-green-700 mb-2">可迁移能力</div>
-                {result.skillTransfer.transferable.length > 0 ? (
-                  <div className="space-y-2">
-                    {result.skillTransfer.transferable.map((t, i) => (
-                      <div key={i}>
-                        <div className="flex items-center gap-1 mb-0.5">
-                          <span className="text-sm font-semibold text-ink">{t.skill}</span>
-                          <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
-                            t.degree === "高" ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-700"
-                          }`}>{t.degree}迁移</span>
-                        </div>
-                        <p className="text-xs text-muted leading-relaxed">{t.scenario}</p>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-xs text-muted">暂无高迁移度技能</p>
-                )}
-              </div>
-
-              {/* 需补强能力 */}
-              <div className="border-2 border-red-400/40 rounded-lg p-3 bg-red-50/30">
-                <div className="text-xs font-bold text-red-700 mb-2">需补强能力</div>
-                {result.skillTransfer.needStrengthen.length > 0 ? (
-                  <div className="space-y-2">
-                    {result.skillTransfer.needStrengthen.map((n, i) => (
-                      <div key={i} className="flex items-center justify-between">
-                        <span className="text-sm text-ink">{n.name}</span>
-                        <span className={`text-xs px-1.5 py-0.5 rounded-full font-bold ${
-                          n.priority === "high" ? "bg-red-100 text-red-700" : "bg-yellow-100 text-yellow-700"
-                        }`}>差距 {n.gap}</span>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-xs text-muted">差距较小，继续保持</p>
-                )}
-              </div>
-
-              {/* 隐藏优势 */}
-              <div className="border-2 border-yellow-400/40 rounded-lg p-3 bg-yellow-50/30">
-                <div className="text-xs font-bold text-yellow-700 mb-2">隐藏优势</div>
-                <p className="text-sm text-ink leading-relaxed">{result.skillTransfer.hiddenAdvantage}</p>
-              </div>
             </div>
           </div>
 
